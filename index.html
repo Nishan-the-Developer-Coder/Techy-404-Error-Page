@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>404 — Signal Lost</title>
+<meta name="description" content="A funny, interactive 404 page. The page you wanted got beamed up. Try to catch it." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛸</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void: #0b0d1f;
+    --bg-panel: #12142b;
+    --accent-alien: #6efacc;
+    --accent-beam: #ff6ec7;
+    --accent-star: #ffd166;
+    --text-light: #f5f3ff;
+    --text-dim: #9497c4;
+    --focus-ring: #ffd166;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    min-height:100%;
+    background:var(--bg-void);
+    color:var(--text-light);
+    font-family:'Inter', system-ui, sans-serif;
+    overflow-x:hidden;
+  }
+
+  body{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:6vh 5vw;
+  }
+
+  /* ---------- starfield ---------- */
+  #stars{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background:var(--bg-void);
+  }
+  .star{
+    position:absolute;
+    background:var(--accent-star);
+    border-radius:50%;
+    opacity:.7;
+    animation:twinkle 3.2s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:.15; transform:scale(1); }
+    50%{ opacity:.9; transform:scale(1.4); }
+  }
+
+  /* ---------- layout ---------- */
+  main{
+    position:relative;
+    z-index:2;
+    max-width:640px;
+    width:100%;
+    text-align:center;
+  }
+
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-size:.72rem;
+    color:var(--accent-alien);
+    margin:0 0 1.75rem;
+  }
+  .eyebrow::before{ content:"// "; color:var(--text-dim); }
+
+  /* ---------- 404 + ufo scene ---------- */
+  .scene{
+    position:relative;
+    height:200px;
+    height:clamp(150px, 26vw, 220px);
+    margin-top:1.5rem;
+    margin-bottom:1rem;
+  }
+
+  .digits{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:72px;
+    font-size:clamp(4.5rem, 16vw, 9rem);
+    line-height:1;
+    letter-spacing:-.02em;
+    margin:0;
+    position:relative;
+    z-index:1;
+    color:var(--text-light);
+    text-shadow:
+      0 0 24px rgba(110,250,204,.25),
+      2px 0 0 var(--accent-beam),
+      -2px 0 0 var(--accent-alien);
+    animation:glitch 7s steps(1) infinite;
+  }
+  @keyframes glitch{
+    0%,96%,100%{ text-shadow:0 0 24px rgba(110,250,204,.25), 2px 0 0 var(--accent-beam), -2px 0 0 var(--accent-alien); transform:translate(0,0); }
+    97%{ text-shadow:-3px 0 0 var(--accent-beam), 3px 0 0 var(--accent-alien); transform:translate(-2px,1px); }
+    98%{ text-shadow:3px 0 0 var(--accent-beam), -3px 0 0 var(--accent-alien); transform:translate(2px,-1px); }
+    99%{ text-shadow:0 0 24px rgba(110,250,204,.25); transform:translate(0,0); }
+  }
+
+  .ufo-wrap{
+    position:absolute;
+    top:2%;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:2;
+    cursor:pointer;
+    animation:hover 4s ease-in-out infinite;
+  }
+  @keyframes hover{
+    0%,100%{ transform:translate(-50%, 0); }
+    50%{ transform:translate(-50%, -10px); }
+  }
+  .ufo-wrap svg{ display:block; width:90px; width:clamp(70px,12vw,110px); height:auto; }
+  .beam{
+    opacity:0;
+    transition:opacity .35s ease;
+  }
+  .ufo-wrap.beaming .beam{ opacity:1; animation:beam-flicker 1.1s ease-in-out infinite; }
+  @keyframes beam-flicker{
+    0%,100%{ opacity:.55; }
+    50%{ opacity:.9; }
+  }
+
+  .astro{
+    position:absolute;
+    bottom:6%;
+    left:18%;
+    z-index:1;
+    width:38px;
+    width:clamp(30px,6vw,46px);
+    animation:wander 9s ease-in-out infinite;
+  }
+  @keyframes wander{
+    0%{ left:14%; transform:rotate(-6deg); }
+    25%{ left:38%; transform:rotate(4deg); }
+    50%{ left:60%; transform:rotate(-4deg); }
+    75%{ left:30%; transform:rotate(6deg); }
+    100%{ left:14%; transform:rotate(-6deg); }
+  }
+  .astro.abducted{
+    animation:none !important;
+    transition:top 1.1s cubic-bezier(.3,.9,.4,1.2), opacity .6s ease .5s;
+    top:-8% !important;
+    opacity:0;
+  }
+
+  h1.headline{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:500;
+    font-size:26px;
+    font-size:clamp(1.3rem, 3.4vw, 1.9rem);
+    margin:.5rem 0 .6rem;
+  }
+  p.sub{
+    color:var(--text-dim);
+    font-size:1rem;
+    line-height:1.55;
+    max-width:46ch;
+    margin:0 auto 2.25rem;
+  }
+  p.sub code{
+    font-family:'Space Mono', monospace;
+    background:var(--bg-panel);
+    padding:.1em .4em;
+    border-radius:4px;
+    color:var(--accent-alien);
+    font-size:.85em;
+  }
+
+  /* ---------- controls ---------- */
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.85rem;
+    justify-content:center;
+    margin-bottom:1.75rem;
+  }
+
+  button{
+    font-family:'Inter', sans-serif;
+    font-weight:500;
+    font-size:.95rem;
+    padding:.85rem 1.5rem;
+    border-radius:999px;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform .15s ease, background .2s ease, border-color .2s ease;
+  }
+  button:focus-visible{
+    outline:3px solid var(--focus-ring);
+    outline-offset:2px;
+  }
+
+  #home-btn{
+    background:var(--accent-alien);
+    color:#08160f;
+    position:relative;
+  }
+  #home-btn:hover{ transform:translateY(-2px); }
+  #home-btn.settled{
+    background:var(--accent-beam);
+    color:#28061a;
+  }
+
+  #joke-btn{
+    background:transparent;
+    color:var(--text-light);
+    border-color:rgba(245,243,255,.25);
+  }
+  #joke-btn:hover{
+    border-color:var(--accent-star);
+    color:var(--accent-star);
+    transform:translateY(-2px);
+  }
+
+  #dodge-count{
+    font-family:'Space Mono', monospace;
+    font-size:.72rem;
+    color:var(--text-dim);
+    min-height:1.2em;
+    margin:0 0 1.5rem;
+  }
+
+  /* ---------- terminal / joke output ---------- */
+  .terminal{
+    text-align:left;
+    background:var(--bg-panel);
+    border:1px solid rgba(110,250,204,.18);
+    border-radius:12px;
+    padding:1rem 1.15rem;
+    font-family:'Space Mono', monospace;
+    font-size:.82rem;
+    color:var(--accent-alien);
+    min-height:3.4em;
+    display:flex;
+    align-items:center;
+    opacity:0;
+    transform:translateY(6px);
+    transition:opacity .35s ease, transform .35s ease;
+  }
+  .terminal.show{ opacity:1; transform:translateY(0); }
+  .terminal .prompt{ color:var(--text-dim); margin-right:.5em; }
+  .terminal .cursor{
+    display:inline-block;
+    width:.55em;
+    height:1em;
+    background:var(--accent-alien);
+    margin-left:.15em;
+    animation:blink 1s step-end infinite;
+    vertical-align:text-bottom;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  footer{
+    margin-top:2.25rem;
+    font-family:'Space Mono', monospace;
+    font-size:.68rem;
+    color:var(--text-dim);
+    opacity:.7;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+
+  .sr-only{
+    position:absolute;
+    width:1px; height:1px;
+    padding:0; margin:-1px;
+    overflow:hidden;
+    clip:rect(0,0,0,0);
+    white-space:nowrap;
+    border:0;
+  }
+</style>
+</head>
+<body>
+
+<div id="stars" aria-hidden="true"></div>
+
+<main>
+  <p class="eyebrow">Transmission error · Code 404</p>
+
+  <div class="scene" aria-hidden="true">
+    <p class="digits">404</p>
+    <div class="ufo-wrap" id="ufo">
+      <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">
+        <polygon class="beam" points="45,32 75,32 100,90 20,90" fill="url(#beamGrad)"/>
+        <defs>
+          <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff6ec7" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="#ff6ec7" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="60" cy="34" rx="42" ry="12" fill="#12142b" stroke="#6efacc" stroke-width="2"/>
+        <path d="M30 34 Q60 5 90 34" fill="none" stroke="#6efacc" stroke-width="2"/>
+        <ellipse cx="60" cy="22" rx="20" ry="13" fill="#0b0d1f" stroke="#ff6ec7" stroke-width="1.5"/>
+        <circle cx="42" cy="34" r="3.2" fill="#ffd166"/>
+        <circle cx="60" cy="37" r="3.2" fill="#ffd166"/>
+        <circle cx="78" cy="34" r="3.2" fill="#ffd166"/>
+      </svg>
+    </div>
+    <svg class="astro" id="astro" viewBox="0 0 40 52" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="20" cy="20" rx="13" ry="14" fill="#f5f3ff"/>
+      <circle cx="20" cy="20" r="8" fill="#0b0d1f"/>
+      <circle cx="20" cy="20" r="8" fill="url(#visor)" fill-opacity=".8"/>
+      <defs>
+        <radialGradient id="visor" cx="35%" cy="30%" r="80%">
+          <stop offset="0%" stop-color="#6efacc"/>
+          <stop offset="100%" stop-color="#12142b"/>
+        </radialGradient>
+      </defs>
+      <rect x="10" y="30" width="20" height="18" rx="7" fill="#f5f3ff"/>
+      <rect x="8" y="33" width="6" height="12" rx="3" fill="#ff6ec7" transform="rotate(-18 11 39)"/>
+      <rect x="26" y="33" width="6" height="12" rx="3" fill="#ff6ec7" transform="rotate(18 29 39)"/>
+    </svg>
+  </div>
+
+  <h1 class="headline">This page got beamed up.</h1>
+  <p class="sub">
+    We looked everywhere. All that's left is a faint hum and a suspicious green light.
+    If you were after something specific, the URL <code id="bad-url">this page</code> just isn't parked here.
+  </p>
+
+  <div class="controls">
+    <button id="home-btn" type="button">Beam me home</button>
+    <button id="joke-btn" type="button">Tell me a cosmic joke</button>
+  </div>
+  <p id="dodge-count" role="status" aria-live="polite"></p>
+
+  <div class="terminal" id="terminal" role="status" aria-live="polite">
+    <span class="prompt">&gt;</span><span id="terminal-text"></span><span class="cursor" aria-hidden="true"></span>
+  </div>
+
+  <footer>psst — try the arrow keys, up up down down...</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- starfield generation ---------- */
+  var starLayer = document.getElementById('stars');
+  var STAR_COUNT = 70;
+  var frag = document.createDocumentFragment();
+  for (var i = 0; i < STAR_COUNT; i++){
+    var s = document.createElement('div');
+    s.className = 'star';
+    var size = (Math.random() * 2 + 1).toFixed(1);
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = (Math.random() * 100) + 'vw';
+    s.style.top = (Math.random() * 100) + 'vh';
+    s.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
+    s.style.animationDuration = (2.4 + Math.random() * 2.4).toFixed(2) + 's';
+    frag.appendChild(s);
+  }
+  starLayer.appendChild(frag);
+
+  /* ---------- fill in the URL that 404'd ---------- */
+  try {
+    var path = window.location.pathname;
+    document.getElementById('bad-url').textContent = path && path !== '/' ? path : 'this page';
+  } catch(e) {}
+
+  /* ---------- periodic UFO abduction of the astronaut ---------- */
+  var ufo = document.getElementById('ufo');
+  var astro = document.getElementById('astro');
+
+  function runAbduction(){
+    if (reduceMotion) return;
+    ufo.classList.add('beaming');
+    astro.classList.add('abducted');
+    setTimeout(function(){
+      ufo.classList.remove('beaming');
+    }, 1300);
+    setTimeout(function(){
+      astro.classList.remove('abducted');
+      astro.style.left = '14%';
+    }, 2600);
+  }
+  if (!reduceMotion){
+    setInterval(runAbduction, 6500);
+  }
+  ufo.addEventListener('click', runAbduction);
+  ufo.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); runAbduction(); }
+  });
+
+  /* ---------- the button that runs away (mouse only, keyboard always works) ---------- */
+  var homeBtn = document.getElementById('home-btn');
+  var dodgeLabel = document.getElementById('dodge-count');
+  var maxDodges = 3;
+  var dodges = 0;
+  var settled = false;
+  var usingKeyboard = false;
+
+  window.addEventListener('keydown', function(e){ if (e.key === 'Tab') usingKeyboard = true; });
+  homeBtn.addEventListener('mousedown', function(){ usingKeyboard = false; });
+
+  function dodge(){
+    if (settled || reduceMotion || usingKeyboard) return;
+    var wrap = document.querySelector('.controls');
+    var rect = wrap.getBoundingClientRect();
+    var btnRect = homeBtn.getBoundingClientRect();
+    var maxX = Math.max(0, rect.width - btnRect.width);
+    var newX = Math.random() * maxX - (maxX/2);
+    var newY = (Math.random() * 30) - 15;
+    homeBtn.style.transform = 'translate(' + newX.toFixed(0) + 'px,' + newY.toFixed(0) + 'px)';
+    dodges++;
+    if (dodges >= maxDodges){
+      settle();
+    } else {
+      dodgeLabel.textContent = 'nice try — ' + (maxDodges - dodges) + ' more ' + ((maxDodges - dodges) === 1 ? 'attempt' : 'attempts') + ' and it gives up';
+    }
+  }
+
+  function settle(){
+    settled = true;
+    homeBtn.style.transform = 'translate(0,0)';
+    homeBtn.classList.add('settled');
+    homeBtn.textContent = 'okay, fine — take me home';
+    dodgeLabel.textContent = 'it surrendered.';
+  }
+
+  homeBtn.addEventListener('mouseenter', dodge);
+  homeBtn.addEventListener('click', function(){
+    if (settled){
+      window.location.href = '/';
+    } else {
+      dodge();
+    }
+  });
+
+  /* ---------- joke terminal ---------- */
+  var jokes = [
+    "Why did the developer navigate into deep space? To find better light.",
+    "404: this page has left the atmosphere and is not coming back for you specifically.",
+    "The URL and I have something in common: neither of us knows where we're going.",
+    "This page pulled a Ctrl+Z on its own existence.",
+    "Somewhere, a server is very confused about what you just asked for.",
+    "Page not found. In its defense, neither is my will to keep looking.",
+    "We asked the void for this page. The void asked us to leave.",
+    "Legend says this page is still out there, three folders deep, wearing a disguise.",
+    "This is not a bug. This is an unscheduled feature of nonexistence.",
+    "The page achieved escape velocity before you clicked the link."
+  ];
+  var jokeBtn = document.getElementById('joke-btn');
+  var terminal = document.getElementById('terminal');
+  var terminalText = document.getElementById('terminal-text');
+  var lastJoke = -1;
+
+  jokeBtn.addEventListener('click', function(){
+    var idx;
+    do { idx = Math.floor(Math.random() * jokes.length); } while (idx === lastJoke && jokes.length > 1);
+    lastJoke = idx;
+    terminal.classList.remove('show');
+    setTimeout(function(){
+      terminalText.textContent = jokes[idx];
+      terminal.classList.add('show');
+    }, reduceMotion ? 0 : 120);
+  });
+
+  /* ---------- easter egg: konami-ish arrow sequence ---------- */
+  var sequence = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown'];
+  var progress = 0;
+  window.addEventListener('keydown', function(e){
+    if (e.key === sequence[progress]){
+      progress++;
+      if (progress === sequence.length){
+        progress = 0;
+        document.body.style.transition = 'filter .6s ease';
+        document.body.style.filter = 'invert(1) hue-rotate(180deg)';
+        setTimeout(function(){ document.body.style.filter = ''; }, 1400);
+      }
+    } else {
+      progress = (e.key === sequence[0]) ? 1 : 0;
+    }
+  });
+})();
+</script>
+</body>
+</html>
